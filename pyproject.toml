@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "privacygraph"
+version = "0.1.0"
+description = "Local deterministic PII scanner for Python codebases."
+requires-python = ">=3.10"
+dependencies = [
+    "click>=8.0",
+    "pyyaml>=6.0",
+    "semgrep>=1.0",
+]
+
+[project.scripts]
+privacygraph = "privacygraph.cli:cli"
+
+[tool.setuptools.packages.find]
+include = ["privacygraph*"]
+
+[tool.setuptools.package-data]
+privacygraph = ["detectors/*.yaml", "rules/*.yaml"]

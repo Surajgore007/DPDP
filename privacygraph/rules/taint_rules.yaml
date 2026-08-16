@@ -1,0 +1,45 @@
+rules:
+  - id: privacygraph-python-pii-to-risky-sink
+    mode: taint
+    languages:
+      - python
+    message: PII-like data flows into a logging or outbound HTTP sink.
+    severity: WARNING
+    pattern-sources:
+      # Web request sources.
+      - pattern: request.json
+      - pattern: request.form
+      - pattern: request.args
+      - pattern: req.body
+      - pattern: req.json
+
+      # Streamlit/user-input sources common in small internal Python apps.
+      - pattern: st.text_input(...)
+      - pattern: st.text_area(...)
+      - pattern: st.date_input(...)
+      - pattern: st.file_uploader(...)
+
+    pattern-sanitizers:
+      - pattern: hashlib.$FUNC(...)
+      - pattern-regex: (?i).*(encrypt|mask|redact|anonymize).*
+    pattern-sinks:
+      - pattern: logger.$METHOD(...)
+      - pattern: logging.$METHOD(...)
+      - pattern: print(...)
+      - pattern: requests.post(...)
+      - pattern: requests.get(...)
+      # Database sinks
+      - pattern: $CURSOR.execute(...)
+      - pattern: $CURSOR.executemany(...)
+      - pattern: $CONN.commit(...)
+      # ORM sinks
+      - pattern: $OBJ.save(...)
+      - pattern: $MODEL.objects.create(...)
+      - pattern: $SESSION.add(...)
+      # Streamlit display sinks
+      - pattern: st.write(...)
+      - pattern: st.dataframe(...)
+      - pattern: st.text(...)
+      - pattern: st.markdown(...)
+      - pattern: st.json(...)
+
